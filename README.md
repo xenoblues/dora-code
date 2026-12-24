@@ -4,7 +4,7 @@
 
 **中文 | [English](README.en.md)**
 
-![preview](images/preview.png)
+![demo](images/demo.gif)
 
 **Dora Code** 是一款圆角等宽字体，面向终端和代码编辑器。西文是倒了圆角的 [Fira Code](https://github.com/tonsky/FiraCode)，保留它的连字和可选样式；中日文汉字与假名是同样倒了圆角的 [Noto Sans CJK](https://github.com/notofonts/noto-cjk)，正好占 2 格；另外内置 [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts) 图标。
 
@@ -13,6 +13,8 @@
 > 本项目是非官方修改版，与 Fira Code、Noto、Nerd Fonts 的作者均无隶属关系。问题请提到本仓库，不要打扰原作者。
 
 ## 特点
+
+![preview](images/preview.png)
 
 - **小圆角**：Retina 字重的外角半径为 0.040 em，小字号下观感柔和，放大后能看到清楚的圆角
 - **连字接缝不断**：`=>`、`===` 等由多段拼成的连字，拼接处保持直边

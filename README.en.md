@@ -4,7 +4,7 @@
 
 **[中文](README.md) | English**
 
-![preview](images/preview.png)
+![demo](images/demo.gif)
 
 **Dora Code** is a rounded monospace font for terminals and code editors. The Latin part is [Fira Code](https://github.com/tonsky/FiraCode) with rounded corners, keeping its ligatures and stylistic options. Chinese characters and Japanese kana come from [Noto Sans CJK](https://github.com/notofonts/noto-cjk), rounded in the same way and exactly two cells wide. [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts) icons are built in.
 
@@ -13,6 +13,8 @@ The name comes from *chobo-dora* (ちょぼどら), a kind of dorayaki: two roun
 > This is an unofficial modified version, not affiliated with the authors of Fira Code, Noto or Nerd Fonts. Please report problems here, not to them.
 
 ## Features
+
+![preview](images/preview.png)
 
 - **Small rounded corners**: the outer radius is 0.040 em in Retina, soft at text sizes and clearly round when enlarged
 - **Seamless ligatures**: ligatures assembled from several pieces, such as `=>` and `===`, keep straight edges where the pieces meet
