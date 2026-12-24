@@ -1,0 +1,4 @@
+41a74729ad9588898755756fe28cdf35fe5f9a5e00c1ab4259274b71215c38df  fonts/DoraCode-Bold.otf
+2643722b8c737f0a3c5eab75137fd64e7c7cffadd181829e545ab2dfff4fa72f  fonts/DoraCode-Medium.otf
+65d1860ed136da14be8944bc97088e6f2b8ab412d57277a823147b39446fad31  fonts/DoraCode-Regular.otf
+a73ed1e1ea2fcee68122336a79f80c84ed9eecdd24723261434d64681f402659  fonts/DoraCode-Retina.otf

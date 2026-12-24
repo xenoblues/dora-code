@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.zip
+/屏幕截图*
+/images/*-draft.png
+/images/check-*.png

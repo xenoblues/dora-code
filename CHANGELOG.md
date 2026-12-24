@@ -1,0 +1,12 @@
+# 更新记录 / Changelog
+
+## v1.001 (2026-12-24)
+
+首个公开版本。First public release.
+
+- 圆角 Fira Code 6.002，保留连字与可选样式 / Fira Code 6.002 with rounded corners, ligatures and stylistic options kept
+- 内置圆角汉字与假名，占 2 格 / Rounded Chinese characters and kana built in, two cells wide
+- Nerd Fonts 3.5.1 图标 / Nerd Fonts 3.5.1 icons
+- Regular 400、Retina 450、Medium 500、Bold 700
+- 文字在 Powerline 色块里上下居中 / Text vertically centered in Powerline segments
+- 叠加重音与下附标压缩到行内 / Stacked accents and marks below fitted to the line
