@@ -1,6 +1,6 @@
 # Dora Code
 
-[![version 1.001](https://img.shields.io/badge/version-1.001-c8792b?style=flat-square)](../../releases) [![SIL OFL 1.1](https://img.shields.io/badge/license-SIL%20OFL%201.1-5b3a1e?style=flat-square)](OFL.txt) [![based on Fira Code](https://img.shields.io/badge/based%20on-Fira%20Code%206.002-c8792b?style=flat-square)](https://github.com/tonsky/FiraCode)
+[![version 1.100](https://img.shields.io/badge/version-1.100-c8792b?style=flat-square)](../../releases) [![SIL OFL 1.1](https://img.shields.io/badge/license-SIL%20OFL%201.1-5b3a1e?style=flat-square)](OFL.txt) [![based on Fira Code](https://img.shields.io/badge/based%20on-Fira%20Code%206.002-c8792b?style=flat-square)](https://github.com/tonsky/FiraCode)
 
 **[中文](README.md) | English**
 
@@ -21,13 +21,13 @@ The name comes from *chobo-dora* (ちょぼどら), a kind of dorayaki: two roun
 - **Chinese and Japanese**: covers all characters of GB 2312, the frequently used set of Big5, and JIS levels 1 and 2
 - **Icons**: 10,610 Nerd Fonts icons, plus Braille patterns and common terminal symbols
 - **Text centered in colored segments**: suits prompts with background colors, such as oh-my-posh and Starship
-- **Four weights**: Regular 400, Retina 450, Medium 500 and Bold 700, all hinted
+- **Four weights, each with an italic**: Regular 400, Retina 450, Medium 500 and Bold 700, all hinted
 
 ![compare](images/compare.png)
 
 ## Differences from Fira Code
 
-| Item | Fira Code Nerd Font Mono | Dora Code v1.001 |
+| Item | Fira Code Nerd Font Mono | Dora Code v1.100 |
 | --- | --- | --- |
 | Corners | Square | Rounded |
 | Chinese characters, kana | None; the system falls back to another font | Built in, two cells wide |
@@ -37,6 +37,7 @@ The name comes from *chobo-dora* (ちょぼどら), a kind of dorayaki: two roun
 | Single-storey `g` | `cv02` | `cv02` or `ss11` |
 | Stacked accents and marks below (`Ổ`, `ș`) | Some extend beyond the line | Compressed to fit the line; the base letter is unchanged |
 | `⚡` `🌐` | Monochrome glyphs | Not included, so the system shows color emoji |
+| Italics | None; software slants the upright | All four weights, single-storey `a` and `g` by default |
 | Code points | 12,439 | 32,390 |
 
 Apart from the items above, glyph substitution for the 59 OpenType features matches Fira Code.
@@ -50,6 +51,16 @@ Centering in colored segments:
 ![weights](images/weights.png)
 
 Retina is recommended for 2.5K and 4K displays.
+
+## Italics
+
+![italic](images/italic.png)
+
+- Letters, digits and punctuation lean 10°; `a` and `g` are single-storey by default, and stroke weight is corrected for the slant
+- Chinese characters, kana, icons and box drawing stay upright, as do operators such as `=>` and `===`; `//`, `/* */` and `##` lean with the text
+- Widths match the upright, so mixed text stays aligned
+
+Editors and terminals use the italics automatically for italic text; no setting is needed.
 
 ## Ligatures
 
@@ -71,7 +82,7 @@ Characters shared by Chinese and Japanese (such as 直, 骨 and 海) use the mai
 
 ## Installation
 
-Download the `.otf` files from [`fonts/`](fonts) or [Releases](../../releases), select them and install. On Windows, choose "**Install for all users**", otherwise some applications cannot find the font. When upgrading, uninstall the old version first, then restart the terminal or editor.
+Download the `.otf` files from [`fonts/`](fonts) or [Releases](../../releases), select all eight and install. On Windows, choose "**Install for all users**", otherwise some applications cannot find the font. When upgrading, uninstall the old version first, then restart the terminal or editor.
 
 **Windows Terminal**, in `profiles.defaults` of `settings.json`:
 
@@ -113,11 +124,11 @@ python3 build/build_dora.py fira noto/NotoSansCJKsc-VF.otf noto/NotoSansCJK-Regu
 for f in b/*.otf; do python3 build/hint_dora.py "$f" "h/$(basename "$f")" 8; done
 ```
 
-The results are in `h/`. Corner size is set by `STYLES` in `build/build_dora.py`: weight class, outer radius, inner radius (in thousandths of an em) and the weight of the Chinese characters.
+The results are in `h/`. Corner size is set by `STYLES` in `build/build_dora.py`: weight class, outer radius, inner radius (in thousandths of an em) and the weight of the Chinese characters. The italic angle is set by `SLANT`.
 
 ## Known limitations
 
-- No italics.
+- In the italics, the upper right of a few letters (such as `Ơ` and `ď`) extends slightly into the next cell.
 - No Korean Hangul and no rare Chinese characters.
 - `“”` and `…` take one cell, following terminal rules, and look narrow in long Chinese text.
 - Stacked marks such as `Ǘ` and `ǘ` look crowded at small sizes.

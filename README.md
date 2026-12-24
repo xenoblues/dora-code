@@ -1,6 +1,6 @@
 # Dora Code
 
-[![version 1.001](https://img.shields.io/badge/version-1.001-c8792b?style=flat-square)](../../releases) [![SIL OFL 1.1](https://img.shields.io/badge/license-SIL%20OFL%201.1-5b3a1e?style=flat-square)](OFL.txt) [![based on Fira Code](https://img.shields.io/badge/based%20on-Fira%20Code%206.002-c8792b?style=flat-square)](https://github.com/tonsky/FiraCode)
+[![version 1.100](https://img.shields.io/badge/version-1.100-c8792b?style=flat-square)](../../releases) [![SIL OFL 1.1](https://img.shields.io/badge/license-SIL%20OFL%201.1-5b3a1e?style=flat-square)](OFL.txt) [![based on Fira Code](https://img.shields.io/badge/based%20on-Fira%20Code%206.002-c8792b?style=flat-square)](https://github.com/tonsky/FiraCode)
 
 **中文 | [English](README.en.md)**
 
@@ -21,13 +21,13 @@
 - **中日文齐全**：GB 2312、Big5 常用字、JIS 第一与第二水准汉字全部收录
 - **图标**：10,610 个 Nerd Fonts 图标，外加盲文点阵和常用终端符号
 - **文字在色块里居中**：适合 oh-my-posh、Starship 等带背景色的提示符
-- **四个字重**：Regular 400、Retina 450、Medium 500、Bold 700，均带 hinting
+- **四个字重，各有斜体**：Regular 400、Retina 450、Medium 500、Bold 700，均带 hinting
 
 ![compare](images/compare.png)
 
 ## 与 Fira Code 的差异
 
-| 项目 | Fira Code Nerd Font Mono | Dora Code v1.001 |
+| 项目 | Fira Code Nerd Font Mono | Dora Code v1.100 |
 | --- | --- | --- |
 | 笔画转角 | 直角 | 圆角 |
 | 汉字、假名 | 无，由系统后备字体代替 | 内置，占 2 格 |
@@ -37,6 +37,7 @@
 | 单层 `g` | `cv02` | `cv02` 或 `ss11` |
 | 叠加重音与下附标（如 `Ổ` `ș`） | 部分伸出行外 | 压缩到行内，字母主体不变形 |
 | `⚡` `🌐` | 单色图形 | 不收录，由系统显示彩色 emoji |
+| 斜体 | 无，由软件推斜正体 | 四个字重都有，默认单层 `a` `g` |
 | 码位总数 | 12,439 | 32,390 |
 
 除上表所列，59 个 OpenType 特性的字形替换结果与 Fira Code 一致。
@@ -50,6 +51,16 @@
 ![weights](images/weights.png)
 
 2.5K、4K 屏幕推荐 Retina。
+
+## 斜体
+
+![italic](images/italic.png)
+
+- 字母、数字和标点右倾 10°，`a` `g` 默认为单层写法，并修正了倾斜造成的粗细变化
+- 汉字、假名、图标和制表符保持直立；`=>` `===` 等运算符也保持直立，`//` `/* */` `##` 随文字倾斜
+- 字宽与正体相同，混排不会错位
+
+编辑器和终端遇到斜体文字时会自动使用，无需设置。
 
 ## 连字
 
@@ -71,7 +82,7 @@
 
 ## 安装
 
-在 [`fonts/`](fonts) 或 [Releases](../../releases) 下载 `.otf`，选中后安装。Windows 建议选“**为所有用户安装**”，否则部分软件读不到。升级时请先卸载旧版，再重启终端或编辑器。
+在 [`fonts/`](fonts) 或 [Releases](../../releases) 下载 `.otf`，选中全部 8 个文件后安装。Windows 建议选“**为所有用户安装**”，否则部分软件读不到。升级时请先卸载旧版，再重启终端或编辑器。
 
 **Windows Terminal**，在 `settings.json` 的 `profiles.defaults` 中：
 
@@ -113,11 +124,11 @@ python3 build/build_dora.py fira noto/NotoSansCJKsc-VF.otf noto/NotoSansCJK-Regu
 for f in b/*.otf; do python3 build/hint_dora.py "$f" "h/$(basename "$f")" 8; done
 ```
 
-结果在 `h/`。圆角大小由 `build/build_dora.py` 中的 `STYLES` 控制，依次为字重、外角半径、内角半径（千分之一 em）和汉字粗细。
+结果在 `h/`。圆角大小由 `build/build_dora.py` 中的 `STYLES` 控制，依次为字重、外角半径、内角半径（千分之一 em）和汉字粗细；斜体倾角由 `SLANT` 控制。
 
 ## 已知限制
 
-- 没有斜体。
+- 斜体中少数字母（如 `Ơ` `ď`）的右上角会略微伸进旁边一格。
 - 不含韩文谚文和生僻汉字。
 - `“”`、`…` 按终端规则只占 1 格，中文长文里会显得窄。
 - `Ǘ` `ǘ` 这类叠加附标在小字号下较挤。

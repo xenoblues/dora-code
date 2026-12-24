@@ -1,5 +1,10 @@
 # 更新记录 / Changelog
 
+## v1.100 (2026-12-24)
+
+- 新增 Regular、Retina、Medium、Bold 四款斜体：倾斜 10°，默认单层 `a` `g`，汉字与运算符保持直立 / Italics for all four weights: 10° slant, single-storey `a` and `g`, upright CJK and operators
+- 正体字形不变 / Upright glyphs unchanged
+
 ## v1.001 (2026-12-24)
 
 首个公开版本。First public release.

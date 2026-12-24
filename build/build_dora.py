@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Dora Code：圆角化的 Fira Code + 圆角化的 Noto Sans CJK，西文 1 格、汉字 2 格。
-用法: build_dora.py <fira 目录> <NotoSansCJKsc-VF.otf> <NotoSansCJK-Regular.ttc> <mochi 目录> <输出目录> [字重...]
+用法: build_dora.py <fira 目录> <NotoSansCJKsc-VF.otf> <NotoSansCJK-Regular.ttc> <mochi 目录> <输出目录> [Regular Retina Medium Bold Italic RetinaItalic MediumItalic BoldItalic]
   fira  : FiraCodeNerdFontMono-{Regular,Retina,Medium,Bold}.ttf
   mochi : Mochi Mono Term v1.502 的 MochiMonoLoose-*.otf（Fira 没有的单格符号取自这里）
 依赖 fonttools、skia-pathops、wcwidth。之后用 hint_dora.py 加 hinting。"""
@@ -19,10 +19,11 @@ from wcwidth import wcwidth
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rounding as rd
 
-VERSION, FAMILY = '1.001', 'Dora Code'
+VERSION, FAMILY = '1.100', 'Dora Code'
 EM, CELL = 1950, 1200                       # 与 Fira Code 相同：格宽 0.615 em
 U = EM / 1000
 ASC, DESC = 1872, -528                     # 总行高与 Fira Code 相同（1.231 em），行框上移 72，使文字在色块里上下居中
+SLANT, SLANT_Y = 10, 527                    # 斜体：倾角（度）、倾斜时保持不动的高度（x 字高的一半）
 LIFT = 72                                   # Fira 的图标、制表符、Powerline 按原行框（1800/-600）绘制，随之上移
 # 字重: (usWeightClass, 西文外角, 西文内角, 汉字 wght)；圆角单位 1/1000 em，汉字按笔画比例取 0.85 倍
 STYLES = {'Regular': (400, 36, 14, 374), 'Retina': (450, 40, 16, 415), 'Medium': (500, 45, 18, 465), 'Bold': (700, 56, 22, 655)}
@@ -68,8 +69,46 @@ def rounded(rec, rc, rv, joint=0, tidy=False):
         out.append(new)
     return out
 
+def to_rec(cs):
+    out = []
+    for c in cs: out += [('moveTo', (rd.seg_start(c[0]),))] + [('lineTo', (p[1],)) if k == 'L' else ('curveTo', p[1:]) for k, p in c] + [('closePath', ())]
+    return out
+
+def orient_rec(rec): return to_rec(orient(rec))
+
 def orient(rec):
     return rounded(rec, 0, 0)
+
+TAN = math.tan(math.radians(SLANT))
+def slanted(rec, stem):
+    """向右倾斜，并补偿倾斜造成的粗细变化：每条边沿法线移动半个笔画粗细的变化量。在倒角之前调用。"""
+    cs = rd.contours_from_recording(rec)
+    if not cs: return rec
+    sgn = 1 if rd.signed_area(max(cs, key=lambda c: abs(rd.signed_area(c)))) > 0 else -1; out = []
+    def edge(t):                            # 新的外法线与外移量
+        x, y = t[0] + TAN * t[1], t[1]; l = math.hypot(x, y) or 1; n = math.hypot(*t) or 1
+        return (sgn * y / l, -sgn * x / l), stem / 2 * (1 - n / l)
+    for c in cs:
+        x0, x1 = (f(p[0] for _, q in c for p in q) for f in (min, max)); y0, y1 = (f(p[1] for _, q in c for p in q) for f in (min, max))
+        if x1 - x0 < 330 and abs(x1 - x0 - y1 + y0) < 24 and all(k == 'C' for k, _ in c):     # i 的点等圆点只平移，保持正圆
+            v = TAN * ((y0 + y1) / 2 - SLANT_Y); out += to_rec([[(k, tuple((x + v, y) for x, y in p)) for k, p in c]]); continue
+        d = []
+        for i, q in enumerate(c):           # 顶点 i：前一段的终点与本段的起点
+            (a, da), (b, db) = edge(rd.tan_end(c[i - 1])), edge(rd.tan_start(q)); det = a[0] * b[1] - a[1] * b[0]
+            if abs(det) < .2: v = ((a[0] * da + b[0] * db) / 2, (a[1] * da + b[1] * db) / 2)
+            else: v = ((da * b[1] - db * a[1]) / det, (a[0] * db - b[0] * da) / det)
+            m = math.hypot(*v); k = min(1, 24 / m) if m else 1; d.append((v[0] * k, v[1] * k))
+        mv = lambda p, v: (p[0] + TAN * (p[1] - SLANT_Y) + v[0], p[1] + v[1])
+        for i, (k, p) in enumerate(c):
+            e = d[(i + 1) % len(c)]
+            if i == 0: out.append(('moveTo', (mv(p[0], d[0]),)))
+            out.append(('lineTo', (mv(p[1], e),)) if k == 'L' else ('curveTo', (mv(p[1], d[i]), mv(p[2], e), mv(p[3], e))))
+        out.append(('closePath', ()))
+    return out
+
+UPRIGHT = set(map(ord, '+-<=>|~_^\u00ac\u00b1\u00d7\u00f7'))
+def leans(k):                               # 斜体里需要倾斜的字符：单格的字母、数字、标点、货币；运算符、箭头、图形保持直立
+    return not (k in UPRIGHT or PLAIN(k) or 0x2190 <= k <= 0x2BFF or 0xFF61 <= k <= 0xFFDC) and wcwidth(chr(k)) < 2 and unicodedata.category(chr(k))[0] in 'LNPMS' and unicodedata.category(chr(k)) not in ('Sm', 'Pd')
 
 def extent(cs):
     b = BoundsPen(None)
@@ -104,11 +143,12 @@ def charstring(cs, w):
 
 def job(a):
     firad, vf, jpttc, mochid, out, style = a
-    wc, rc, rv, wght = STYLES[style]; rc *= U; rv *= U
-    F = TTFont(f'{firad}/FiraCodeNerdFontMono-{style}.ttf'); fc, fg, fh = F.getBestCmap(), F.getGlyphSet(), F['hmtx']
+    ital = style.endswith('Italic'); weight = style.removesuffix('Italic') or 'Regular'
+    wc, rc, rv, wght = STYLES[weight]; rc *= U; rv *= U
+    F = TTFont(f'{firad}/FiraCodeNerdFontMono-{weight}.ttf'); fc, fg, fh = F.getBestCmap(), F.getGlyphSet(), F['hmtx']
     V = TTFont(vf); vc, vg, vo = V.getBestCmap(), V.getGlyphSet(location={'wght': wght}), V.getGlyphOrder(); vh = V['hmtx']
     J = TTFont(jpttc, fontNumber=5); jc = J.getBestCmap(); jid = J.getReverseGlyphMap()
-    M = TTFont(f'{mochid}/MochiMonoLoose-{style}.otf'); mc, mg, mh = M.getBestCmap(), M.getGlyphSet(), M['hmtx']
+    M = TTFont(f'{mochid}/MochiMonoLoose-{weight}.otf'); mc, mg, mh = M.getBestCmap(), M.getGlyphSet(), M['hmtx']
     gb = set()
     for enc, hi in (('gb2312', range(0xA1, 0xF8)), ('big5', range(0xA1, 0xFA))):
         for x in hi:
@@ -125,12 +165,27 @@ def job(a):
         return 0, 1378
     rev = {}
     for k, g in fc.items(): rev.setdefault(g, []).append(k)
+    b = BoundsPen(fg); fg['bar'].draw(b); stem = 1.1 * (b.bounds[2] - b.bounds[0])
+    def lean_glyph(g):                      # 连字只在各部分都要倾斜时才倾斜（如 //、www），含横线、箭头的保持直立
+        if g in rev: return any(map(leans, rev[g]))
+        if g.endswith('.seq'): return g.startswith('numbersign') and 'underscore' not in g and 'equal' not in g
+        return all(p in rev and any(map(leans, rev[p])) for p in g.split('.')[0].split('_'))
+    single = {}                             # 斜体默认用单层 a、g（含带附标的），cv01、cv02 不再有变化
+    if ital:
+        L = F['GSUB'].table.LookupList.Lookup
+        for r in F['GSUB'].table.FeatureList.FeatureRecord:
+            if r.FeatureTag in ('cv01', 'cv02'):
+                for i in r.Feature.LookupListIndex:
+                    for t in L[i].SubTable: single.update(getattr(getattr(t, 'ExtSubTable', t), 'mapping', {}))
     # 1) Fira 的全部字形（含连字与样式）；图标、制表符、盲文保持原样
     for g in order:
         ks = rev.get(g, []); w = fh[g][0]
         plain = any(map(PLAIN, ks)) or g.startswith(('uniE0', 'braille'))
-        r = flat(fg, g, (1, 0, 0, 1, 0, LIFT if any(PUA(k) or BOX(k) for k in ks) else 0))
-        cs = orient(r) if plain else fit_line(rounded(r, rc, rv, joint=w if g.endswith('.seq') else 0), ks, base_of(ks))
+        r = flat(fg, single.get(g, g), (1, 0, 0, 1, 0, LIFT if any(PUA(k) or BOX(k) for k in ks) else 0))
+        seq = g.endswith('.seq'); lean = ital and not plain and lean_glyph(g)
+        if lean and not seq: r = slanted(r, stem)
+        cs = orient(r) if plain else fit_line(rounded(r, rc, rv, joint=w if seq else 0), ks, base_of(ks))
+        if lean and seq: cs = [[(k, tuple((x + TAN * (y - SLANT_Y), y) for x, y in p)) for k, p in c] for c in cs]      # 拼接连字（##）：先倒角再倾斜，拼接边保持吻合
         css[g], met[g] = charstring(cs, w)
     cmap.update(fc)
     for k in (0x26A1, 0x1F310, 0x300C, 0x300D): cmap.pop(k, None)     # ⚡🌐 留给系统的彩色 emoji；「」用中文字形
@@ -153,29 +208,35 @@ def job(a):
         else:                               # 3) Fira 没有的单格符号与图标：取自 Mochi Mono Term（已圆角）
             W = CELL * round(mh[mc[k]][0] / 600); q = CELL / 600
             m = (q, 0, 0, (ASC - DESC) / (960 + 271), 0, DESC + 271 * (ASC - DESC) / 1231) if BOX(k) else (q, 0, 0, q, 0, 353 * U - 366 * q)
-            cs = orient(flat(mg, mc[k], m)); n_s += 1
+            r = flat(mg, mc[k], m); one = single.get(unicodedata.normalize('NFD', chr(k))[0])
+            if one:                         # ấ、ǧ 等：Mochi 的附标 + 单层字母
+                e = lambda c: extent([c]); marks = [c for c in rd.contours_from_recording(orient_rec(r)) if e(c)[0] > 570 * U or e(c)[1] < 0]
+                r = to_rec(marks) + to_rec(rounded(flat(fg, one), rc, rv))
+            cs = orient(slanted(r, stem) if ital and W == CELL and leans(k) else r); n_s += 1
         if not PLAIN(k): cs = fit_line(cs, [k], base_of([k]))
         css[g], met[g] = charstring(cs, W); order.append(g); cmap[k] = g
     # 4) 与 Mochi Mono Term 一致：<= >= 默认为水平的 ≤ ≥，ss02 换回 Fira 的斜线式
     for x in ('less_equal', 'greater_equal'):
         a, b = x + '.liga', x + '.ss02'; css[a], css[b] = css[b], css[a]; met[a], met[b] = met[b], met[a]
-    ps = f"{FAMILY.replace(' ', '')}-{style}"; ribbi = style in ('Regular', 'Bold')
+    ps = f"{FAMILY.replace(' ', '')}-{style}"; ribbi = weight in ('Regular', 'Bold')
+    label = style if not ital else 'Italic' if weight == 'Regular' else f'{weight} Italic'; it = 'Italic' if ital else 'Regular'
     fb = FontBuilder(EM, isTTF=False); fb.setupGlyphOrder(order); fb.setupCharacterMap(cmap)
-    fb.setupCFF(ps, {'FullName': f'{FAMILY} {style}', 'FamilyName': FAMILY, 'Weight': style}, css, {}); fb.setupHorizontalMetrics(met)
+    fb.setupCFF(ps, {'FullName': f'{FAMILY} {label}', 'FamilyName': FAMILY, 'Weight': weight, **({'ItalicAngle': -SLANT} if ital else {})}, css, {}); fb.setupHorizontalMetrics(met)
     asc, desc = ASC, DESC; fb.setupHorizontalHeader(ascent=asc, descent=desc, lineGap=0)
     f = fb.font; gs = f.getGlyphSet()
     def B(ch): p = BoundsPen(gs); gs[cmap[ord(ch)]].draw(p); return [round(v) for v in p.bounds]
     hw, vw = B('-')[3] - B('-')[1], B('|')[2] - B('|')[0]
     names = dict(copyright="Copyright 2014-2021 The Fira Code Project Authors (https://github.com/tonsky/FiraCode). Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. Additional glyphs: The Noto Project Authors, Mochi Mono. Icons: Nerd Fonts.",
-        familyName=FAMILY if ribbi else f'{FAMILY} {style}', styleName=style if ribbi else 'Regular', uniqueFontIdentifier=f'{VERSION};{ps}', fullName=f'{FAMILY} {style}',
+        familyName=FAMILY if ribbi else f'{FAMILY} {weight}', styleName=label if ribbi else it, uniqueFontIdentifier=f'{VERSION};{ps}', fullName=f'{FAMILY} {label}',
         version=f'Version {VERSION}', psName=ps, licenseDescription='This Font Software is licensed under the SIL Open Font License, Version 1.1.', licenseInfoURL='http://scripts.sil.org/OFL')
-    if not ribbi: names.update(typographicFamily=FAMILY, typographicSubfamily=style)
+    if not ribbi: names.update(typographicFamily=FAMILY, typographicSubfamily=label)
     fb.setupNameTable(names, mac=False)
     fb.setupOS2(sTypoAscender=asc, sTypoDescender=desc, sTypoLineGap=0, usWinAscent=asc, usWinDescent=-desc, sxHeight=B('x')[3], sCapHeight=B('H')[3], usWeightClass=wc, achVendID='DORA', fsType=0,
         xAvgCharWidth=CELL, yStrikeoutPosition=B('-')[1], yStrikeoutSize=hw)
-    o = f['OS/2']; o.fsSelection = 0x20 if style == 'Bold' else 0x40; f['head'].macStyle = int(style == 'Bold'); f['head'].fontRevision = float(VERSION)
+    o = f['OS/2']; o.fsSelection = (0x20 if weight == 'Bold' else 0) | ital or 0x40; f['head'].macStyle = (weight == 'Bold') | ital << 1; f['head'].fontRevision = float(VERSION)
     # 等宽标志：只开 isFixedPitch；PANOSE bProportion 须为 0，否则 Windows GDI 程序会把汉字按 1 格排
-    fb.setupPost(isFixedPitch=1, underlinePosition=-round(110 * U), underlineThickness=hw)
+    if ital: f['hhea'].caretSlopeRise, f['hhea'].caretSlopeRun = 1000, round(1000 * TAN)
+    fb.setupPost(isFixedPitch=1, italicAngle=-SLANT if ital else 0, underlinePosition=-round(110 * U), underlineThickness=hw)
     o.panose.bFamilyType, o.panose.bSerifStyle, o.panose.bWeight, o.panose.bProportion = 2, 11, {400: 5, 450: 5, 500: 6, 700: 8}[wc], 0
     o.recalcUnicodeRanges(f); o.recalcCodePageRanges(f)
     pr = f['CFF '].cff.topDictIndex[0].Private
@@ -198,6 +259,6 @@ def job(a):
     return f'{ps}: 码位 {len(cmap)}，字形 {len(order)}，汉字假名 {n_h}，补符号 {n_s}，对齐区 {pr.BlueValues}，笔画 {hw}/{vw}'
 
 if __name__ == '__main__':
-    a = sys.argv[1:6]; st = sys.argv[6:] or list(STYLES); os.makedirs(a[4], exist_ok=True)
+    a = sys.argv[1:6]; st = sys.argv[6:] or [*STYLES, 'Italic', 'RetinaItalic', 'MediumItalic', 'BoldItalic']; os.makedirs(a[4], exist_ok=True)
     with ProcessPoolExecutor(len(st)) as ex:
         for r in ex.map(job, [(*a, s) for s in st]): print(r, flush=True)
