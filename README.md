@@ -46,6 +46,29 @@
 
 ![centered](images/centered.png)
 
+## 选哪个版本
+
+| 家族 | 汉字、假名 | 图标 | 适合 |
+| --- | --- | --- | --- |
+| **Dora Code** | 有 | 1 格 | 大多数终端和编辑器（默认推荐） |
+| **Dora Code NF** | 有 | 标准尺寸，可伸到第 2 格 | Neovide、Neovim 等图标后留有空格的界面 |
+| **Dora Code EN** | 无 | 1 格 | 想搭配其他中文字体 |
+| **Dora Code EN NF** | 无 | 标准尺寸，可伸到第 2 格 | 以上两者都需要 |
+
+![icons](images/icons.png)
+
+四个家族的文字、连字和字宽完全相同，可以同时安装。NF 与 EN 系列在 [Releases](../../releases) 下载，仓库的 `fonts/` 只放默认版本。
+
+标准尺寸的图标后面如果紧跟文字，会与文字重叠；遇到这种情况请用默认版本。
+
+搭配其他中文字体时，把它写在后面，例如 VS Code：
+
+```json
+"editor.fontFamily": "'Dora Code EN', '你的中文字体', monospace"
+```
+
+其他中文字体不一定正好占 2 格，中英文混排时可能对不齐。
+
 ## 字重
 
 ![weights](images/weights.png)
@@ -124,7 +147,13 @@ python3 build/build_dora.py fira noto/NotoSansCJKsc-VF.otf noto/NotoSansCJK-Regu
 for f in b/*.otf; do python3 build/hint_dora.py "$f" "h/$(basename "$f")" 8; done
 ```
 
-结果在 `h/`。圆角大小由 `build/build_dora.py` 中的 `STYLES` 控制，依次为字重、外角半径、内角半径（千分之一 em）和汉字粗细；斜体倾角由 `SLANT` 控制。
+结果在 `h/`。NF 与 EN 系列由成品派生，`nf/` 放 `FiraCodeNerdFont-{Regular,Retina,Medium,Bold}.ttf`：
+
+```bash
+python3 build/variants.py h nf out
+```
+
+圆角大小由 `build/build_dora.py` 中的 `STYLES` 控制，依次为字重、外角半径、内角半径（千分之一 em）和汉字粗细；斜体倾角由 `SLANT` 控制。
 
 ## 已知限制
 

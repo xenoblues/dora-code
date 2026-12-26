@@ -1,5 +1,12 @@
 # 更新记录 / Changelog
 
+## v1.100 补充下载 / additional downloads (2026-12-26)
+
+- 新增 Dora Code NF：图标为 Nerd Fonts 标准尺寸 / Dora Code NF: icons at the standard Nerd Fonts size (#2)
+- 新增 Dora Code EN：不含汉字与假名 / Dora Code EN: without Chinese characters and kana (#1)
+- 新增 Dora Code EN NF：以上两者结合 / Dora Code EN NF: both combined
+- 默认版本不变 / The default version is unchanged
+
 ## v1.100 (2026-12-24)
 
 - 新增 Regular、Retina、Medium、Bold 四款斜体：倾斜 10°，默认单层 `a` `g`，汉字与运算符保持直立 / Italics for all four weights: 10° slant, single-storey `a` and `g`, upright CJK and operators

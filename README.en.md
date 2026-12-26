@@ -46,6 +46,29 @@ Centering in colored segments:
 
 ![centered](images/centered.png)
 
+## Which version to choose
+
+| Family | Chinese, kana | Icons | Suited to |
+| --- | --- | --- | --- |
+| **Dora Code** | Yes | One cell | Most terminals and editors (recommended) |
+| **Dora Code NF** | Yes | Standard size, may extend into a second cell | Neovide, Neovim and other interfaces that leave a space after icons |
+| **Dora Code EN** | No | One cell | Pairing with another Chinese or Japanese font |
+| **Dora Code EN NF** | No | Standard size, may extend into a second cell | Both of the above |
+
+![icons](images/icons.png)
+
+Text, ligatures and widths are identical in all four families, and they can be installed side by side. The NF and EN families are available from [Releases](../../releases); `fonts/` in this repository holds the default version only.
+
+A standard-size icon overlaps any text that follows it directly; use the default version in that case.
+
+To pair with another CJK font, list it second, for example in VS Code:
+
+```json
+"editor.fontFamily": "'Dora Code EN', 'Your CJK Font', monospace"
+```
+
+Other CJK fonts are not always exactly two cells wide, so mixed text may not line up.
+
 ## Weights
 
 ![weights](images/weights.png)
@@ -124,7 +147,13 @@ python3 build/build_dora.py fira noto/NotoSansCJKsc-VF.otf noto/NotoSansCJK-Regu
 for f in b/*.otf; do python3 build/hint_dora.py "$f" "h/$(basename "$f")" 8; done
 ```
 
-The results are in `h/`. Corner size is set by `STYLES` in `build/build_dora.py`: weight class, outer radius, inner radius (in thousandths of an em) and the weight of the Chinese characters. The italic angle is set by `SLANT`.
+The results are in `h/`. The NF and EN families are derived from them, with `FiraCodeNerdFont-{Regular,Retina,Medium,Bold}.ttf` in `nf/`:
+
+```bash
+python3 build/variants.py h nf out
+```
+
+Corner size is set by `STYLES` in `build/build_dora.py`: weight class, outer radius, inner radius (in thousandths of an em) and the weight of the Chinese characters. The italic angle is set by `SLANT`.
 
 ## Known limitations
 
