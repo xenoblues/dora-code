@@ -1,11 +1,11 @@
 # 更新记录 / Changelog
 
-## v1.100 补充下载 / additional downloads (2026-12-26)
+## v1.200 (2026-12-26)
 
 - 新增 Dora Code NF：图标为 Nerd Fonts 标准尺寸 / Dora Code NF: icons at the standard Nerd Fonts size (#2)
 - 新增 Dora Code EN：不含汉字与假名 / Dora Code EN: without Chinese characters and kana (#1)
 - 新增 Dora Code EN NF：以上两者结合 / Dora Code EN NF: both combined
-- 默认版本不变 / The default version is unchanged
+- 默认版本只更新版本号，字形不变 / The default family only gets the new version number; glyphs unchanged
 
 ## v1.100 (2026-12-24)
 

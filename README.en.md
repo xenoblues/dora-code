@@ -1,6 +1,6 @@
 # Dora Code
 
-[![version 1.100](https://img.shields.io/badge/version-1.100-c8792b?style=flat-square)](../../releases) [![SIL OFL 1.1](https://img.shields.io/badge/license-SIL%20OFL%201.1-5b3a1e?style=flat-square)](OFL.txt) [![based on Fira Code](https://img.shields.io/badge/based%20on-Fira%20Code%206.002-c8792b?style=flat-square)](https://github.com/tonsky/FiraCode)
+[![version 1.200](https://img.shields.io/badge/version-1.200-c8792b?style=flat-square)](../../releases) [![SIL OFL 1.1](https://img.shields.io/badge/license-SIL%20OFL%201.1-5b3a1e?style=flat-square)](OFL.txt) [![based on Fira Code](https://img.shields.io/badge/based%20on-Fira%20Code%206.002-c8792b?style=flat-square)](https://github.com/tonsky/FiraCode)
 
 **[中文](README.md) | English**
 
@@ -27,7 +27,7 @@ The name comes from *chobo-dora* (ちょぼどら), a kind of dorayaki: two roun
 
 ## Differences from Fira Code
 
-| Item | Fira Code Nerd Font Mono | Dora Code v1.100 |
+| Item | Fira Code Nerd Font Mono | Dora Code v1.200 |
 | --- | --- | --- |
 | Corners | Square | Rounded |
 | Chinese characters, kana | None; the system falls back to another font | Built in, two cells wide |

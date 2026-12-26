@@ -19,7 +19,7 @@ from wcwidth import wcwidth
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rounding as rd
 
-VERSION, FAMILY = '1.100', 'Dora Code'
+VERSION, FAMILY = '1.200', 'Dora Code'
 EM, CELL = 1950, 1200                       # 与 Fira Code 相同：格宽 0.615 em
 U = EM / 1000
 ASC, DESC = 1872, -528                     # 总行高与 Fira Code 相同（1.231 em），行框上移 72，使文字在色块里上下居中

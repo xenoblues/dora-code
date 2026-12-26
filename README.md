@@ -1,6 +1,6 @@
 # Dora Code
 
-[![version 1.100](https://img.shields.io/badge/version-1.100-c8792b?style=flat-square)](../../releases) [![SIL OFL 1.1](https://img.shields.io/badge/license-SIL%20OFL%201.1-5b3a1e?style=flat-square)](OFL.txt) [![based on Fira Code](https://img.shields.io/badge/based%20on-Fira%20Code%206.002-c8792b?style=flat-square)](https://github.com/tonsky/FiraCode)
+[![version 1.200](https://img.shields.io/badge/version-1.200-c8792b?style=flat-square)](../../releases) [![SIL OFL 1.1](https://img.shields.io/badge/license-SIL%20OFL%201.1-5b3a1e?style=flat-square)](OFL.txt) [![based on Fira Code](https://img.shields.io/badge/based%20on-Fira%20Code%206.002-c8792b?style=flat-square)](https://github.com/tonsky/FiraCode)
 
 **中文 | [English](README.en.md)**
 
@@ -27,7 +27,7 @@
 
 ## 与 Fira Code 的差异
 
-| 项目 | Fira Code Nerd Font Mono | Dora Code v1.100 |
+| 项目 | Fira Code Nerd Font Mono | Dora Code v1.200 |
 | --- | --- | --- |
 | 笔画转角 | 直角 | 圆角 |
 | 汉字、假名 | 无，由系统后备字体代替 | 内置，占 2 格 |
